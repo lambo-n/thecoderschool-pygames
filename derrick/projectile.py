@@ -13,7 +13,8 @@ class Projectile:
         self.s = speed
         self.color = color
 
-        self.image = None
+        self.image = pygame.image.load("assets/BulletFrame0.png")
+        self.image = pygame.transform.scale(self.image, (2 * width, 2 * height))
 
         angle_rad = math.radians(direction)
 
@@ -30,8 +31,8 @@ class Projectile:
         self.y -= self.vy * dt
 
     def draw(self, screen):
-        #screen.blit(self.image, (self.x, self.y))
-        pygame.draw.circle(screen, self.color, (self.x, self.y), self.w)
+        screen.blit(self.image, (self.x, self.y))
+        #pygame.draw.circle(screen, self.color, (self.x, self.y), self.w)
         
 
 class StandardBullet(Projectile):

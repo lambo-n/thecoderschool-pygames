@@ -8,28 +8,6 @@ from levels import *
 from projectile import Projectile, StandardBullet
 from enemy import *
 
-def resetPlayer():
-    global platformList, jumpCount
-    platformList = levels[currentLevel]()
-    playerStartingPos.x = startPositions[currentLevel][0]
-    playerStartingPos.y = startPositions[currentLevel][1]
-    player.x = playerStartingPos.x
-    player.y = playerStartingPos.y
-    player.vel_x = 0
-    player.vel_y = 0
-    jumpCount = 0
-    player.on_ground = False
-    player.hit_head = False
-    player.hit_wall_left = False
-    player.hit_wall_right = False
-
-def transRect(x, y, length, height, color="#666768B0"):
-    
-    transparentRect = pygame.Rect(x, y, length, height)
-
-    transparentRectSurface = pygame.Surface(transparentRect.size, pygame.SRCALPHA)
-    transparentRectSurface.fill(color)
-    return transparentRectSurface, transparentRect
 
 # pygame setup
 pygame.init()
@@ -70,15 +48,35 @@ jumpCount = 2
 kick_timer = 0.0
 jump_held = False
 
-bullet_list = []
-
-new_bullet = StandardBullet(500, 400, 10, 10, 180, 200)
-bullet_list.append(new_bullet)
-
 enemy_list = []
 
-testCannon = Enemy(800, 400, 20, 20, 0, 10, 10, 0)
-enemy_list.append(testCannon)
+bullet_list = []
+
+# new_bullet = StandardBullet(500, 400, 10, 10, 180, 200)
+# bullet_list.append(new_bullet)
+
+def resetPlayer():
+    global platformList, jumpCount, enemy_list
+    platformList, enemy_list = levels[currentLevel]()
+    playerStartingPos.x = startPositions[currentLevel][0]
+    playerStartingPos.y = startPositions[currentLevel][1]
+    player.x = playerStartingPos.x
+    player.y = playerStartingPos.y
+    player.vel_x = 0
+    player.vel_y = 0
+    jumpCount = 0
+    player.on_ground = False
+    player.hit_head = False
+    player.hit_wall_left = False
+    player.hit_wall_right = False
+
+def transRect(x, y, length, height, color="#666768B0"):
+    
+    transparentRect = pygame.Rect(x, y, length, height)
+
+    transparentRectSurface = pygame.Surface(transparentRect.size, pygame.SRCALPHA)
+    transparentRectSurface.fill(color)
+    return transparentRectSurface, transparentRect
 
 # pygame.draw.rect ignores alpha, so draw the panel onto its own surface that
 # supports transparency (SRCALPHA) and blit that onto the screen instead.
@@ -100,11 +98,15 @@ level8Panel = pygame.Rect(542, 436, 196, 196)
 level9Panel = pygame.Rect(758, 436, 196, 196)
 level10Panel = pygame.Rect(974, 436, 196, 196)
 
-platformList = levels[currentLevel]()
+platformList, enemy_list = levels[currentLevel]()
 levelLength = len(levels)
 
 # xpos, ypos, xwidth, yheight -- the top-left corner, same as a platform.
 # Any size works; try 12 x 12 or 80 x 140.
+
+
+
+
 
 
 # game loop
@@ -217,14 +219,6 @@ while running:
         for bullet in bullet_list:
             bullet.update(dt)
             bullet.draw(screen)
-        
-        for enemy in enemy_list:
-            outcome = enemy.update(dt)
-            if outcome == "shoot":
-                new_bullet = StandardBullet(enemy.x, enemy.y, 10, 10, 180, 200)
-                bullet_list.append(new_bullet)
-                
-            enemy.draw(screen)
 
         for platform in platformList:
             if isinstance(platform, DeathBlock):
@@ -241,7 +235,7 @@ while running:
 
                 if outcome == "exit":
                     currentLevel += 1
-                    platformList = levels[currentLevel]()
+                    platformList, enemy_list = levels[currentLevel]()
                     playerStartingPos.x = platform.playerStartPosX
                     playerStartingPos.y = platform.playerStartPosY
                     resetPlayer()
@@ -250,6 +244,13 @@ while running:
                     #print(deathCount)
             else:
                 platform.update(screen)
+
+        for enemy in enemy_list:
+            enemy.draw(screen)
+            outcome = enemy.update()
+            if outcome == "shoot":
+                new_bullet = StandardBullet(enemy.x, enemy.y, 10, 10, enemy.d, 200)
+                bullet_list.append(new_bullet)
 
         player.draw(screen)
 
