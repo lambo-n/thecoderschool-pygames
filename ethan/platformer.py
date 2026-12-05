@@ -6,7 +6,7 @@ from custom_platform import *
 from levels import *
 from enemies import*
 from powers import*
-ENEMYBULLET_COOLDOWN = 1
+ENEMYBULLET_COOLDOWN = 0.5
 PLAYERBULLET_COOLDOWN = .2
 
 # Player physics
@@ -18,7 +18,8 @@ TERMINAL_VELOCITY = 1600
 HEAD_BUMP_SPEED = 120    # downward speed after hitting a ceiling, so you bounce off instead of sticking
 MAX_PHYSICS_DT = 1 / 30    # a lag spike can't fling the player through a platform
 EPSILON = 0.001            # touching edges (standing on a floor, leaning on a wall) don't count as overlap
-
+bossroomimage = pygame.image.load("assets/bossroom.png")
+bossroomimage = pygame.transform.scale(bossroomimage, (1280, 720))
 
 # Collisions are resolved one axis at a time (x, then y), and only against
 # platform faces the player actually crossed this frame.  That means a wall is
@@ -155,8 +156,8 @@ while running:
     if bulletcooldown <0:
         bulletcooldown = ENEMYBULLET_COOLDOWN
         randomPos = pygame.Vector2(random.randint(0, 1280), -10)
-        newBullet = Bullet(randomPos, player_pos)
-        Enemybulletlist.append(newBullet)
+        # newBullet = Bullet(randomPos, player_pos)
+        # Enemybulletlist.append(newBullet)
 
 
         
@@ -183,11 +184,11 @@ while running:
         currentPosition = player_pos.copy()
 
         if aim == "right":
-            newPlayerbullet = Bullet(currentPosition, (currentPosition.x+50, currentPosition.y))
+            newPlayerbullet = Bullet(currentPosition, (currentPosition.x+50, currentPosition.y), 1000)
 
 
         if aim == "left":
-            newPlayerbullet = Bullet(currentPosition, (currentPosition.x-50, currentPosition.y))
+            newPlayerbullet = Bullet(currentPosition, (currentPosition.x-50, currentPosition.y), 1000)
         
        
         playerbulletlist.append(newPlayerbullet)
@@ -214,7 +215,12 @@ while running:
     player_rect = pygame.Rect(round(player_pos.x - HALF), round(player_pos.y - HALF), PLAYER_SIZE, PLAYER_SIZE)
 
     screen.fill("black")
+    if currentLevel == 5:
+        screen.blit(bossroomimage,(0,0))
 
+    x, y = pygame.mouse.get_pos()
+    
+    
     # testPower1.draw(screen)
     # testPower2.draw(screen)
     # testPower3.draw(screen)
@@ -275,7 +281,7 @@ while running:
         speedTimer -= 1
 
     if jumpTimer <= 0:
-        jump_speed_speed = 375
+        jump_speed = 575
     else:
         jumpTimer -= 1
         
@@ -290,8 +296,6 @@ while running:
         pierceTimer -= 1
 
     for enemy in enemyList:
-        enemy.update(dt)
-        enemy.draw(screen)
         if player_rect.colliderect(enemy.rect):
             if invincibility == False:
                 playerHealth -= 5
@@ -300,26 +304,38 @@ while running:
             enemyList.remove(enemy)
         if enemy.health <= 0:
             enemyList.remove(enemy)
+        
+        outcome = enemy.update(dt)
+        if outcome == "shoot":
+            outcome = None
+            print("fire boolet")
+            start_pos = enemy.pos.copy()
+            newBullet = Bullet(start_pos, player_pos, enemy.bulletspeed)
+            Enemybulletlist.append(newBullet)
+
+        enemy.draw(screen)
 
 
     for bullet in playerbulletlist:
         bullet.update(dt)
         bullet.draw(screen,"blue")
-        playerbulletrect = pygame.Rect( bullet.pos.x - 10, bullet.pos.y - 10 , 20, 20)
+        
 
         if bullet.pos.x > 1280 or bullet.pos.x < 0:
             print("PlayerBulletGone")
             playerbulletlist.remove(bullet) 
 
         for enemy in enemyList:
-            if playerbulletrect.colliderect(enemy.rect):
-                enemy.health -= 6
+            if bullet.rect.colliderect(enemy.rect):
+                enemy.health -= 5
                 playerbulletlist.remove(bullet)
 
         for platform in platformList:
-            if playerbulletrect.colliderect(platform.rect) and pierce == False:
-                playerbulletlist.remove(bullet)
+            if bullet.rect.colliderect(platform.rect) and pierce == False:
+                if bullet and bullet in playerbulletlist:
+                    playerbulletlist.remove(bullet)
 
+        
 
 
 
@@ -331,8 +347,13 @@ while running:
         if bullet_rect.colliderect(player_rect):
             if invincibility == False:
                 playerHealth -= 1
-
             Enemybulletlist.remove(bullet)
+
+        for platform in platformList:
+            if bullet.rect.colliderect(platform.rect):
+                if bullet and bullet in Enemybulletlist:
+                    Enemybulletlist.remove(bullet)
+        
         if bullet.pos.x >= 1280:
             Enemybulletlist.remove(bullet)
         if bullet.pos.y >= 720:
@@ -344,6 +365,9 @@ while running:
         playerHealth = 10
         invincibility = True
         invinTimer = 100
+        jumpTimer = 0
+        speedTimer=0
+        pierceTimer=0
 
 
     if lives <= 0:
@@ -357,7 +381,14 @@ while running:
         bar_color = "yellow"
     else:
         bar_color = "green"
+    
     pygame.draw.rect(screen, bar_color, (player_pos.x- 40 , player_pos.y- 60, 80/10 * playerHealth, 10 ))
+    
+    font = pygame.font.SysFont("Arial", 30)
+    mousePosText = font.render(f"x:{x}, y:{y}", True, "white")
+    screen.blit(mousePosText, (100,100))
+    
+    
     # flip() the display to put your work on screen
     pygame.display.flip()
 

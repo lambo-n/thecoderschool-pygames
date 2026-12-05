@@ -82,15 +82,15 @@ def level3():
 
         # Center Floating & Stair Feature
         CustomPlatform(550, 260, 210, 15, "blue"),
-        CustomPlatform(600, 380, 50, 15, "blue"),
+        CustomPlatform(600, 400, 50, 15, "blue"),
         CustomPlatform(630, 500, 150, 15, "blue"),
         CustomPlatform(660, 500, 15, 250, "blue"),      # L-stem down
 
         # Mid-Right Cross & Pillar Complex
         CustomPlatform(850, 195, 200, 15, "blue"),
-        CustomPlatform(820, 420, 15, 210, "blue"),
+        CustomPlatform(820, 400, 15, 230, "blue"),
         CustomPlatform(750, 365, 180, 15, "blue"),
-        CustomPlatform(705, 410, 70, 15, "blue"),
+        CustomPlatform(720, 445, 70, 15, "blue"),
 
         # Far Right Ladder Steps & Boundary Wall
         CustomPlatform(1130, 20, 15, 680, "blue"),      # Right vertical boundary
@@ -145,7 +145,11 @@ def level4():
     # Escape Door (Green door at the end of the bottom right tunnel)
     EscapeDoor(1150, 520, 15, 130, 0, 500),
     ]
+
+def BossRoom():
+    return []
+
     
 
 
-levels = [level1, level2, level3, level4]
+levels = [level1, level2, level3, level4, BossRoom]

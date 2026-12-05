@@ -10,29 +10,32 @@ def choose_random_powerup():
 
 def level1():
     return [
-        PowerUp(200,200, "speed"),
-        PowerUp(400,200, "health"),
-        PowerUp(600,200, "jumpboost"),
-        PowerUp(100,500, "invincibility"),
-        PowerUp(200,550, "pierce"),
-        PowerUp(600,550, "life")
+        PowerUp(1200,100, choose_random_powerup()),
+        PowerUp(150,487, choose_random_powerup()),
+    ]
+
+def level2():
+    return [
+        PowerUp(650,210,choose_random_powerup()),
+        PowerUp(1000,560, choose_random_powerup())
+    ]
+def level3():
+    return [
+        PowerUp(406,455, choose_random_powerup()),
+        PowerUp(1080,618, choose_random_powerup())
     ]
 
 
-
-def level2():
-    return []
-
-
-def level3():
-    return []
-
-
 def level4():
+    return [
+        PowerUp(230,155, choose_random_powerup()),
+        PowerUp(508,250, choose_random_powerup())
+    ]
+
+def BossRoom():
     return []
 
-
-powers = [level1,level2,level3,level4]
+powers = [level1,level2,level3,level4, BossRoom]
 
 class PowerUp:
     def __init__(self,x,y,type):
