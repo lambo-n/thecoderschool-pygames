@@ -11,7 +11,9 @@ class Projectile:
         self.h = height
         self.d = direction
         self.s = speed
+        self.i = 5
         self.color = color
+        self.rect = pygame.Rect(posx, posy, width, height)
 
         self.image = pygame.image.load("assets/BulletFrame0.png")
         self.image = pygame.transform.scale(self.image, (2 * width, 2 * height))
@@ -27,8 +29,12 @@ class Projectile:
 
     def update(self, dt):
 
+        self.i -= 1
+
         self.x += self.vx * dt
         self.y -= self.vy * dt
+
+        self.rect = pygame.Rect(self.x, self.y, self.w, self.h)
 
     def draw(self, screen):
         screen.blit(self.image, (self.x, self.y))

@@ -17,7 +17,7 @@ class Enemy:
         self.rect = pygame.Rect(posx, posy, width, height)
         self.image = pygame.image.load("assets/CannonFrame0.png")
         self.image = pygame.transform.scale(self.image, (width, height))
-        self.image = pygame.transform.rotate(self.image, direction)
+        self.image = pygame.transform.rotate(self.image, self.d)
     def draw(self, screen):
 
         screen.blit(self.image, self.rect)

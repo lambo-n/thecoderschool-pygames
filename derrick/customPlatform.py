@@ -75,7 +75,7 @@ class CustomPlatform:
     Set `solid = False` to turn a platform into decoration the physics ignores.
     """
 
-    def __init__(self, posx, posy, width, height, color="white"):
+    def __init__(self, posx, posy, width, height, color="#101010"):
         posx, posy = float(posx), float(posy)
         width, height = float(width), float(height)
         if width < 0.0:

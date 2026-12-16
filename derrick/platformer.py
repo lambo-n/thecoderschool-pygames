@@ -52,6 +52,9 @@ enemy_list = []
 
 bullet_list = []
 
+left_click_pressed = False
+right_click_pressed = False
+
 # new_bullet = StandardBullet(500, 400, 10, 10, 180, 200)
 # bullet_list.append(new_bullet)
 
@@ -69,6 +72,8 @@ def resetPlayer():
     player.hit_head = False
     player.hit_wall_left = False
     player.hit_wall_right = False
+
+
 
 def transRect(x, y, length, height, color="#666768B0"):
     
@@ -118,6 +123,7 @@ while running:
             running = False
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            left_click_pressed = True
             if gameState == "startScreen":
                 if startButton.collidepoint(event.pos):
                     gameState = "levelSelect"
@@ -138,6 +144,30 @@ while running:
                     resetPlayer()
                     gameState = "playing"
                     break
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+            left_click_pressed = False
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
+            right_click_pressed = True
+            if gameState == "playing":
+                mouse_x1, mouse_y1 = pygame.mouse.get_pos()
+                # if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                #     mouse_x2, mouse_y2 = pygame.mouse.get_pos()
+                #     print("CustomPlatform(" + str(mouse_x1) + ", " + str(mouse_y1) + ", " + str(abs(mouse_x2 - mouse_x1)) + ", " + str(abs(mouse_y2 - mouse_y1)) + ", PLATFORM_COLOR")
+                #     #print("(" + str(mouse_x1) + ", " + str(mouse_y1) + ")")
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 3:
+            right_click_pressed = False
+            if gameState == "playing":
+                mouse_x2, mouse_y2 = pygame.mouse.get_pos()
+                print("CustomPlatform(" + 
+                      str(round(mouse_x1, -1)) + 
+                      ", " + str(round(mouse_y1, -1)) + 
+                      ", " + str(round(abs(mouse_x2 - mouse_x1), -1)) + 
+                      ", " + str(round(abs(mouse_y2 - mouse_y1), -1)) + 
+                      ", PLATFORM_COLOR),")
+                # temporary_rect = CustomPlatform(140, 160, 260, 190, PLATFORM_COLOR),
+                # platformList.append(temporary_rect)
+                # print("(" + str(mouse_x1) + ", " + str(mouse_y1) + ")")
+
 
     if gameState == "startScreen":
         screen.fill(BACKGROUND_COLOR)
@@ -219,6 +249,14 @@ while running:
         for bullet in bullet_list:
             bullet.update(dt)
             bullet.draw(screen)
+            if bullet.rect.colliderect(player.rect.inflate(4,4)):
+                resetPlayer()
+                deathCount += 1
+                iFrames = 10
+            for platform in platformList:
+                if platform.rect.collidepoint((bullet.x, bullet.y)) and not type(platform).__name__ == "EndPortal" and bullet.i <= 0:
+                    #print()
+                    bullet_list.remove(bullet)
 
         for platform in platformList:
             if isinstance(platform, DeathBlock):
@@ -235,6 +273,8 @@ while running:
 
                 if outcome == "exit":
                     currentLevel += 1
+                    bullet_list.clear()
+                    enemy_list.clear()
                     platformList, enemy_list = levels[currentLevel]()
                     playerStartingPos.x = platform.playerStartPosX
                     playerStartingPos.y = platform.playerStartPosY
@@ -249,7 +289,7 @@ while running:
             enemy.draw(screen)
             outcome = enemy.update()
             if outcome == "shoot":
-                new_bullet = StandardBullet(enemy.x, enemy.y, 10, 10, enemy.d, 200)
+                new_bullet = StandardBullet(enemy.x, enemy.y, 10, 10, enemy.d, enemy.ps)
                 bullet_list.append(new_bullet)
 
         player.draw(screen)
