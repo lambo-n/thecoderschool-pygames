@@ -246,7 +246,7 @@ while running:
         # PRINT HERE
         screen.fill(BACKGROUND_COLOR)
 
-        for bullet in bullet_list:
+        for bullet in bullet_list[:]:
             bullet.update(dt)
             bullet.draw(screen)
             if bullet.rect.colliderect(player.rect.inflate(4,4)):
@@ -257,6 +257,7 @@ while running:
                 if platform.rect.collidepoint((bullet.x, bullet.y)) and not type(platform).__name__ == "EndPortal" and bullet.i <= 0:
                     #print()
                     bullet_list.remove(bullet)
+                    break
 
         for platform in platformList:
             if isinstance(platform, DeathBlock):
